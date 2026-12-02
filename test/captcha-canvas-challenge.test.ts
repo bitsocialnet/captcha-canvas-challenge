@@ -66,9 +66,7 @@ describe("captchaCanvasChallenge", () => {
     } as { challengeSettings: CommunityChallengeSetting };
 
     const challengeFile = captchaCanvasChallenge(customSettings);
-    const getChallengeResult = await challengeFile.getChallenge({
-      challengeSettings: customSettings.challengeSettings
-    } as Parameters<typeof challengeFile.getChallenge>[0]);
+    const getChallengeResult = await challengeFile.getChallenge({} as Parameters<typeof challengeFile.getChallenge>[0]);
     const { challenge } = getChallengeResult as { challenge: string };
     expect(typeof challenge).to.equal("string");
     expect(challenge.length).toBeGreaterThan(0);

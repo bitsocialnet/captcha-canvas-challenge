@@ -2,7 +2,6 @@ import type {
   ChallengeFileInput,
   ChallengeInput,
   ChallengeResultInput,
-  GetChallengeArgsInput,
   CommunityChallengeSetting
 } from "./types.js";
 import type { SetCaptchaOption } from "captcha-canvas/dist/constants.js";
@@ -42,7 +41,7 @@ const type: ChallengeInput["type"] = "image/png";
 
 const description = "make custom image captcha";
 
-const getChallenge = async ({ challengeSettings }: GetChallengeArgsInput): Promise<ChallengeInput> => {
+const getChallenge = async (challengeSettings: CommunityChallengeSetting): Promise<ChallengeInput> => {
   const { createCaptcha } = await import("captcha-canvas");
   // setCaptchaOptions https://captcha-canvas.js.org/global.html#SetCaptchaOptions
 
@@ -72,7 +71,7 @@ const getChallenge = async ({ challengeSettings }: GetChallengeArgsInput): Promi
 };
 
 function captchaCanvasChallenge({ challengeSettings }: { challengeSettings: CommunityChallengeSetting }): ChallengeFileInput {
-  return { getChallenge, optionInputs, type, description, caseInsensitive: true };
+  return { getChallenge: () => getChallenge(challengeSettings), optionInputs, type, description, caseInsensitive: true };
 }
 
 export { description, optionInputs };
