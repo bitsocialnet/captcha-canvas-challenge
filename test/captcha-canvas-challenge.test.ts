@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import captchaCanvasChallenge from "../src/captcha-canvas-challenge.js";
 import type { CommunityChallengeSetting } from "../src/types.js";
 import { name as packageName } from "../package.json" with { type: "json" };
@@ -65,13 +65,21 @@ describe("captchaCanvasChallenge", () => {
       }
     } as { challengeSettings: CommunityChallengeSetting };
 
-    const challengeFile = captchaCanvasChallenge(customSettings);
-    const getChallengeResult = await challengeFile.getChallenge({
-      challengeSettings: customSettings.challengeSettings
-    } as Parameters<typeof challengeFile.getChallenge>[0]);
-    const { challenge } = getChallengeResult as { challenge: string };
-    expect(typeof challenge).to.equal("string");
-    expect(challenge.length).toBeGreaterThan(0);
+    const createCaptcha = vi.spyOn(await import("captcha-canvas"), "createCaptcha");
+    try {
+      const challengeFile = captchaCanvasChallenge(customSettings);
+      const result = await challengeFile.getChallenge({} as Parameters<typeof challengeFile.getChallenge>[0]);
+      if (!("challenge" in result)) throw new Error("Expected a CAPTCHA image");
+
+      expect(createCaptcha).toHaveBeenCalledWith(200, 80, expect.objectContaining({
+        captcha: { characters: 4, colors: ["#ff0000", "#00ff00"] }
+      }));
+      const png = Buffer.from(result.challenge, "base64");
+      expect(png.subarray(12, 16).toString("ascii")).toBe("IHDR");
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([200, 80]);
+    } finally {
+      createCaptcha.mockRestore();
+    }
   });
 });
 
