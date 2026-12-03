@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.7](https://github.com/bitsocialnet/captcha-canvas-challenge/compare/v0.1.6...v0.1.7) (2026-12-03)
+
+### Bug Fixes
+
+* **challenge:** support pkc-js 0.0.171 in Captcha Canvas ([3bc2544](https://github.com/bitsocialnet/captcha-canvas-challenge/commit/3bc254425cb066d23786a3feab460ea8c07ae8f0))
+
 ## [0.1.6](https://github.com/bitsocialnet/captcha-canvas-challenge/compare/v0.1.5...v0.1.6) (2026-11-26)
 
 ### Bug Fixes
