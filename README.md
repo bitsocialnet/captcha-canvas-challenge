@@ -8,11 +8,12 @@ This captcha can be brute-forced easily and should not be used to protect a real
 
 ## Status
 
-- `@pkcprotocol/pkc-js` is a dev dependency used only for TypeScript types. It is not required at runtime.
+- `@pkcprotocol/pkc-js` is an optional peer dependency (`>=0.0.171`). This package imports only its TypeScript types, so nothing is installed for it, but the host that loads the challenge must be pkc-js 0.0.171 or newer: that release stopped passing `challengeSettings` to the hooks and always passes the `log` this package writes to.
 
 ## Requirements
 
 - Node.js `>=22`
+- `@pkcprotocol/pkc-js` `>=0.0.171` on the node that runs the community
 - ESM-only environment
 
 ## Using captcha-canvas in your community
@@ -96,12 +97,26 @@ await community.edit({
 
 All option values must be strings (pkc-js challenge convention).
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `characters` | `"6"` | Amount of characters of the captcha |
-| `height` | `"100"` | Height of the captcha in pixels |
-| `width` | `"300"` | Width of the captcha in pixels |
-| `colors` | `"#32cf7e"` | Colors of the captcha text as hex comma separated values |
+| Option | Default | Allowed values | Description |
+|--------|---------|----------------|-------------|
+| `characters` | `"6"` | Integer from 4 to 20 | Amount of characters of the captcha |
+| `height` | `"100"` | 30 to 1000 | Height of the captcha in pixels |
+| `width` | `"300"` | 50 to 2000 | Width of the captcha in pixels |
+| `colors` | `"#32cf7e"` | Comma separated `#rgb` or `#rrggbb` values, or color names | Colors of the captcha text |
+
+`width` divided by `height` must also be between 0.2 and 5, so `600` by `100` is rejected. An unset or empty option uses its default. `rgb(...)` and `rgba(...)` colors cannot be used, because the list is split on commas.
+
+The limits are the ones [captcha-canvas](https://www.npmjs.com/package/captcha-canvas) defines.
+
+#### What happens with an invalid option
+
+- Creating a community or calling `community.edit()` with an invalid option throws, and nothing is saved. pkc-js checks the challenge on every edit, so a community that already has an invalid option refuses unrelated edits too, until an edit of `settings.challenges` fixes it.
+- A community that already has an invalid option still starts, and emits an `error` event on every start.
+- While the option is invalid, every challenge request fails instead of falling back to the default. Versions up to 0.1.7 ignored these limits, so check `characters` (at least 4) and the width to height ratio before upgrading.
+
+#### Logging
+
+The challenge writes to the `log` pkc-js passes it, so its lines are returned by `pkc.getLogs`. It logs a failure to generate the captcha image. It does not log issued captchas, answers or wrong answers.
 
 ### With bitsocial-cli
 
