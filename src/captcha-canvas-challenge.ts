@@ -2,9 +2,13 @@ import type {
   ChallengeFileInput,
   ChallengeInput,
   ChallengeResultInput,
+  GetChallengeArgsInput,
   CommunityChallengeSetting
 } from "./types.js";
 import type { SetCaptchaOption } from "captcha-canvas/dist/constants.js";
+import { validateCharacterCount, validateColor, validateDimensions } from "captcha-canvas/dist/validation.js";
+
+type Logger = GetChallengeArgsInput["log"];
 
 const optionInputs = <NonNullable<ChallengeFileInput["optionInputs"]>>[
   {
@@ -41,24 +45,60 @@ const type: ChallengeInput["type"] = "image/png";
 
 const description = "make custom image captcha";
 
-const getChallenge = async (challengeSettings: CommunityChallengeSetting): Promise<ChallengeInput> => {
-  const { createCaptcha } = await import("captcha-canvas");
-  // setCaptchaOptions https://captcha-canvas.js.org/global.html#SetCaptchaOptions
+interface CaptchaOptions {
+  width: number;
+  height: number;
+  characters: number;
+  colors: string[];
+}
 
-  const width = challengeSettings?.options?.width ? Number(challengeSettings?.options?.width) : 300;
-  const height = challengeSettings?.options?.height ? Number(challengeSettings?.options?.height) : 100;
-  const characters = challengeSettings?.options?.characters ? Number(challengeSettings?.options?.characters) : 6;
-  const colors = challengeSettings?.options?.colors ? challengeSettings?.options?.colors.split(",") : ["#32cf7e"];
+/**
+ * Reads the community's options and checks them against captcha-canvas's own limits, which `createCaptcha`
+ * does not enforce itself. An unset or empty option means its default. Throws on the first invalid option.
+ */
+const parseOptions = (challengeSettings: CommunityChallengeSetting): CaptchaOptions => {
+  const options = challengeSettings?.options;
+  const width = options?.width ? Number(options.width) : 300;
+  const height = options?.height ? Number(options.height) : 100;
+  const characters = options?.characters ? Number(options.characters) : 6;
+  const colors = options?.colors ? options.colors.split(",").map((color) => color.trim()) : ["#32cf7e"];
 
-  const setCaptchaOptions: SetCaptchaOption = {};
-  if (characters) setCaptchaOptions.characters = characters;
-  if (colors) setCaptchaOptions.colors = colors;
-  const res = createCaptcha(width, height, { captcha: setCaptchaOptions });
+  const check = (optionNames: string, validateOption: () => void): void => {
+    try {
+      validateOption();
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(`Invalid captcha-canvas challenge option ${optionNames}: ${reason}`, { cause: error });
+    }
+  };
+  check("width/height", () => validateDimensions(width, height));
+  check("characters", () => validateCharacterCount(characters));
+  for (const color of colors) check("colors", () => validateColor(color, "colors"));
 
-  const imageBase64 = (await res.image).toString("base64");
+  return { width, height, characters, colors };
+};
+
+const getChallenge = async (challengeSettings: CommunityChallengeSetting, log: Logger): Promise<ChallengeInput> => {
+  // Not caught or logged here: pkc-js logs a thrown getChallenge, and the options never reach the canvas.
+  const { width, height, characters, colors } = parseOptions(challengeSettings);
+
+  let text: string;
+  let imageBase64: string;
+  try {
+    const { createCaptcha } = await import("captcha-canvas");
+    // setCaptchaOptions https://captcha-canvas.js.org/global.html#SetCaptchaOptions
+    const setCaptchaOptions: SetCaptchaOption = { characters, colors };
+    const res = createCaptcha(width, height, { captcha: setCaptchaOptions });
+    text = res.text;
+    imageBase64 = (await res.image).toString("base64");
+  } catch (error) {
+    // Never log the captcha text: the log buffer is readable by every client of the node's RPC server.
+    log.error("Failed to generate the captcha image", error);
+    throw error;
+  }
 
   const verify = async (_answer: string): Promise<ChallengeResultInput> => {
-    if (res.text.toLowerCase() === _answer.toLowerCase().trim()) {
+    if (text.toLowerCase() === _answer.toLowerCase().trim()) {
       return { success: true };
     }
     return {
@@ -70,8 +110,18 @@ const getChallenge = async (challengeSettings: CommunityChallengeSetting): Promi
   return { challenge, verify, type, caseInsensitive: true };
 };
 
+// The factory runs on every load and every challenge request, so it must neither throw nor log.
 function captchaCanvasChallenge({ challengeSettings }: { challengeSettings: CommunityChallengeSetting }): ChallengeFileInput {
-  return { getChallenge: () => getChallenge(challengeSettings), optionInputs, type, description, caseInsensitive: true };
+  return {
+    getChallenge: ({ log }) => getChallenge(challengeSettings, log),
+    validateChallengeSettings: () => {
+      parseOptions(challengeSettings);
+    },
+    optionInputs,
+    type,
+    description,
+    caseInsensitive: true
+  };
 }
 
 export { description, optionInputs };
