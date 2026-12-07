@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.8](https://github.com/bitsocialnet/captcha-canvas-challenge/compare/v0.1.7...v0.1.8) (2026-12-07)
+
+### Features
+
+* **challenge:** validate options and log through the pkc-js log ([#8](https://github.com/bitsocialnet/captcha-canvas-challenge/issues/8)) ([4046037](https://github.com/bitsocialnet/captcha-canvas-challenge/commit/4046037950377430ba9cdf2efac374f4b81475c4)), closes [#5](https://github.com/bitsocialnet/captcha-canvas-challenge/issues/5) [#6](https://github.com/bitsocialnet/captcha-canvas-challenge/issues/6)
+
 ## [0.1.7](https://github.com/bitsocialnet/captcha-canvas-challenge/compare/v0.1.6...v0.1.7) (2026-12-03)
 
 ### Bug Fixes
