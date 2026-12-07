@@ -50,7 +50,7 @@
     "skia-canvas": "3.0.8"
   },
   "peerDependencies": {
-    "@pkcprotocol/pkc-js": ">=0.0.171 <0.1.0"
+    "@pkcprotocol/pkc-js": ">=0.0.171"
   },
   "peerDependenciesMeta": {
     "@pkcprotocol/pkc-js": {

@@ -8,7 +8,7 @@ This captcha can be brute-forced easily and should not be used to protect a real
 
 ## Status
 
-- `@pkcprotocol/pkc-js` is an optional peer dependency (`>=0.0.171 <0.1.0`). This package imports only its TypeScript types, so nothing is installed for it, but the host that loads the challenge must be pkc-js 0.0.171 or newer: that release stopped passing `challengeSettings` to the hooks and always passes the `log` this package writes to.
+- `@pkcprotocol/pkc-js` is an optional peer dependency (`>=0.0.171`). This package imports only its TypeScript types, so nothing is installed for it, but the host that loads the challenge must be pkc-js 0.0.171 or newer: that release stopped passing `challengeSettings` to the hooks and always passes the `log` this package writes to.
 
 ## Requirements
 

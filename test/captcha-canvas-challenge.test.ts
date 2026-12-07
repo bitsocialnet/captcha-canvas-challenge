@@ -201,7 +201,7 @@ describe("logging", () => {
 
 describe("pkc-js peer range", () => {
   it("declares an optional peer range starting at the release that removed challengeSettings from the hooks", () => {
-    expect(peerDependencies["@pkcprotocol/pkc-js"]).toBe(">=0.0.171 <0.1.0");
+    expect(peerDependencies["@pkcprotocol/pkc-js"]).toBe(">=0.0.171");
     expect(peerDependenciesMeta["@pkcprotocol/pkc-js"].optional).toBe(true);
   });
 });
