@@ -1,5 +1,7 @@
 # Changelog
 
+## [0.1.9](https://github.com/bitsocialnet/captcha-canvas-challenge/compare/v0.1.8...v0.1.9) (2026-12-19)
+
 ## [0.1.8](https://github.com/bitsocialnet/captcha-canvas-challenge/compare/v0.1.7...v0.1.8) (2026-12-07)
 
 ### Features
